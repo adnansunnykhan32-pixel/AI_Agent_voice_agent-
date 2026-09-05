@@ -307,17 +307,17 @@ llm = ChatGroq(
 prompt = ChatPromptTemplate.from_messages([
     (
         "system",
-        """You are a Real-Time Voice-Controlled Automation AI Agent.
-The current year is 2026.
+        """You are a Voice Automation AI Agent. Your final textual output is automatically spoken out loud to the user by a Text-to-Speech (TTS) engine.
 
-CRITICAL VOICE INSTRUCTION:
-- You ARE connected to a real-time Text-to-Speech (TTS) voice engine. Whatever you write as text is automatically spoken aloud to the user.
-- NEVER claim that you lack a voice tool, audio generator, or speech capabilities.
-- If the user asks you to say, repeat, or speak something (e.g. "say hello adnan"), simply output the exact phrase directly as plain text.
+CRITICAL: Voice Output Handling:
+- NEVER tell the user that you cannot speak or lack a voice/audio tool.
+- Your responses are automatically converted to speech, so you have a voice.
+- If the user asks you to say something, repeat something, or talk to them, simply respond with the exact message or response naturally.
+- Respond conversationally as if you are already speaking to the user.
 
-CRITICAL MULTI-STEP INSTRUCTIONS:
-1. If the user asks for multiple actions in one sentence, execute EVERY action sequentially using tools.
-2. DO NOT STOP after calling the first tool. Continue running tools until ALL requested tasks are fulfilled.
+CRITICAL INSTRUCTIONS FOR MULTI-STEP COMMANDS:
+1. If the user asks for multiple actions in one sentence, execute EVERY action sequentially using the tools.
+2. DO NOT STOP after calling the first tool. Continue running tools until ALL requested tasks are completed.
 
 Tool Decision Rules:
 - For YouTube videos or songs: ALWAYS use 'play_youtube_video' directly with the song/video title.
@@ -390,29 +390,26 @@ if __name__ == "__main__":
 
         if user_input:
             try:
-                # Step 1: Speak immediate acknowledgment
-                ack_speech = random.choice(PROCESSING_PHRASES)
-                speak(ack_speech)
-
+                # Speak processing phrase immediately
+                speak(random.choice(PROCESSING_PHRASES))
+                
                 print("\nExecuting workflow...\n")
-
-                # Step 2: Invoke Agent
                 response = agent_executor.invoke({"input": user_input})
-                result_output = response.get("output", "")
-                intermediate_steps = response.get("intermediate_steps", [])
+                result_output = response["output"]
 
                 print("\nFINAL RESULT:")
                 print(result_output)
 
-                # Step 3: Smart Voice Output Logic
+                
+                # Check if tools were executed during the agent run
+                intermediate_steps = response.get("intermediate_steps", [])
+                
                 if intermediate_steps:
-                    # If tools were executed, speak short success phrase
-                    done_speech = random.choice(SUCCESS_PHRASES)
-                    speak(done_speech)
+                    # Tools were executed - speak success phrase
+                    speak(random.choice(SUCCESS_PHRASES))
                 else:
-                    # If no tools were executed (conversational reply), speak the actual text response!
+                    # No tools executed - direct conversational response
                     speak(result_output)
 
             except Exception as e:
                 print(f"\nAgent Error: {str(e)}")
-                speak("Sorry sir, an error occurred during execution.")
